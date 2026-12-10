@@ -53,6 +53,7 @@ class Game:
         self.high_score = load_high_score()
         self.running = True
         self.on_title = True  # True 면 시작 화면, SPACE 를 누르면 False 가 되며 게임 시작
+        self.paused = False
         self.reset()
 
     def reset(self):
@@ -65,6 +66,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.paused = False
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -80,6 +82,10 @@ class Game:
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
+                if event.key == pygame.K_p and not self.game_over:
+                    self.paused = not self.paused
+                if self.paused:
+                    continue
                 # TODO(F2): 스페이스 키를 누르면 self.player.shoot() 으로 총알을 만들어
                 #           self.bullets 와 self.all_sprites 두 그룹에 넣을 것. (게임 오버 중에는 쏘지 않게)
                 if event.key == pygame.K_SPACE and not self.game_over:
@@ -101,7 +107,7 @@ class Game:
 
     # ---------------- 갱신 ----------------
     def update(self):
-        if self.game_over:
+        if self.game_over or self.paused:
             return  # 게임 오버면 화면(배경 포함)을 멈춤.
 
         self.background.update()
@@ -171,10 +177,18 @@ class Game:
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
         # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
-        
+
+        if self.paused and not self.game_over:
+            self.draw_paused()
         if self.game_over:
             self.draw_game_over()
         pygame.display.flip()
+
+    def draw_paused(self):
+        """일시정지 화면."""
+        cx = WIDTH // 2
+        self.draw_text("PAUSED", self.big_font, YELLOW, center=(cx, HEIGHT // 2 - 20))
+        self.draw_text("Press P to resume", self.font, WHITE, center=(cx, HEIGHT // 2 + 35))
 
     def draw_title(self):
         """시작 화면: 게임 이름, 플레이어 그림, 조작 안내, 깜빡이는 시작 안내."""
