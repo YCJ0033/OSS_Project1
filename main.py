@@ -240,7 +240,13 @@ class Game:
         while self.running:
             self.clock.tick(FPS)
             self.step()
-        pygame.quit()
+
+        # 게임 도중 종료하더라도 새로운 최고 점수를 저장
+        if self.score > load_high_score():
+            self.high_score = self.score
+            save_high_score(self.high_score)
+
+        pygame.quit()    
 
 
 if __name__ == "__main__":
